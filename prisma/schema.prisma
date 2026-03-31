@@ -1,0 +1,80 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  name      String?
+  role      String   @default("user")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Detection {
+  id           String   @id @default(cuid())
+  imageUrl     String
+  result       String   // "Crack Detected" or "No Crack"
+  confidence   Float
+  crackType    String?
+  severity     String?
+  processed    Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model SensorData {
+  id          String   @id @default(cuid())
+  temperature Float
+  humidity    Float
+  vibration   Float
+  strain      Float
+  pressure    Float?
+  createdAt   DateTime @default(now())
+}
+
+model SystemStatus {
+  id           String   @id @default(cuid())
+  component    String   // "esp32-cam", "arduino", "roboflow", "database"
+  status       String   // "online", "offline", "warning"
+  lastPing     DateTime @default(now())
+  message      String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Alert {
+  id          String   @id @default(cuid())
+  type        String   // "crack_detected", "sensor_anomaly", "system_offline"
+  severity    String   // "low", "medium", "high", "critical"
+  message     String
+  read        Boolean  @default(false)
+  resolved    Boolean  @default(false)
+  detectionId String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model SystemConfig {
+  id                    String   @id @default(cuid())
+  esp32CamUrl           String?
+  roboflowApiKey        String?
+  roboflowModel         String?
+  captureInterval       Int      @default(5000)
+  alertEmailEnabled     Boolean  @default(true)
+  alertEmail            String?
+  temperatureThreshold  Float    @default(50.0)
+  vibrationThreshold    Float    @default(100.0)
+  strainThreshold       Float    @default(500.0)
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+}
